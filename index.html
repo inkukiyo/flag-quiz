@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
 <title>국기 기억 퀴즈</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
-  :root { --bg:#14213D; --card:#1E2D52; --line:#2E3E61; --accent:#E9B949; --text:#F5F3EE; --muted:#B8C2D6; }
+  :root { color-scheme: dark; --bg:#14213D; --card:#1E2D52; --line:#2E3E61; --accent:#E9B949; --text:#F5F3EE; --muted:#B8C2D6; }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   * { box-sizing: border-box; }
   body {
@@ -30,6 +32,7 @@
   button:disabled { opacity: .4; cursor: not-allowed; }
   button.ghost { background: transparent; color: var(--muted); border: 2px solid var(--muted); font-size: 18px; }
   .flash { margin: 16px 0; }
+  img { filter: none; }
   .flag-img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   .flash .flag-img { width: min(80vw, 460px); margin: 0 auto; }
   .timer { font-size: 34px; font-weight: 700; color: var(--accent); margin-bottom: 14px; }
@@ -83,6 +86,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
+<script src="flags.js"></script>
 </head>
 <body>
 <div id="app"><div class="card"><p class="msg">연결 중입니다…</p></div></div>
@@ -98,7 +102,83 @@
     KR:'대한민국', CN:'중국', US:'미국', GB:'영국', BR:'브라질', AR:'아르헨티나', AU:'호주', IN:'인도',
     ZA:'남아프리카공화국', ES:'스페인', PT:'포르투갈', GR:'그리스', TR:'튀르키예', MA:'모로코', NG:'나이지리아',
     KE:'케냐', PE:'페루', CO:'콜롬비아', CL:'칠레', NZ:'뉴질랜드', TH:'태국', VN:'베트남', PH:'필리핀',
-    SA:'사우디아라비아', IE:'아일랜드', CH:'스위스', UA:'우크라이나', CZ:'체코', SG:'싱가포르', MY:'말레이시아'
+    SA:'사우디아라비아', IE:'아일랜드', CH:'스위스', UA:'우크라이나', CZ:'체코', SG:'싱가포르', MY:'말레이시아',
+    SK:'슬로바키아',
+    SI:'슬로베니아',
+    BG:'불가리아',
+    LT:'리투아니아',
+    LV:'라트비아',
+    BY:'벨라루스',
+    AL:'알바니아',
+    MT:'몰타',
+    LI:'리히텐슈타인',
+    SM:'산마리노',
+    CY:'키프로스',
+    BA:'보스니아 헤르체고비나',
+    MK:'북마케도니아',
+    MD:'몰도바',
+    GE:'조지아',
+    AM:'아르메니아',
+    AZ:'아제르바이잔',
+    VE:'베네수엘라',
+    UY:'우루과이',
+    PY:'파라과이',
+    CR:'코스타리카',
+    PA:'파나마',
+    CU:'쿠바',
+    JM:'자메이카',
+    HN:'온두라스',
+    NI:'니카라과',
+    HT:'아이티',
+    TT:'트리니다드 토바고',
+    SN:'세네갈',
+    CI:'코트디부아르',
+    ET:'에티오피아',
+    TZ:'탄자니아',
+    UG:'우간다',
+    DZ:'알제리',
+    TN:'튀니지',
+    LY:'리비아',
+    SD:'수단',
+    ZW:'짐바브웨',
+    ZM:'잠비아',
+    AO:'앙골라',
+    MZ:'모잠비크',
+    CD:'콩고민주공화국',
+    CG:'콩고공화국',
+    GA:'가봉',
+    BF:'부르키나파소',
+    NE:'니제르',
+    MG:'마다가스카르',
+    RW:'르완다',
+    BW:'보츠와나',
+    NA:'나미비아',
+    SO:'소말리아',
+    MR:'모리타니',
+    TG:'토고',
+    BJ:'베냉',
+    SL:'시에라리온',
+    LR:'라이베리아',
+    PK:'파키스탄',
+    LK:'스리랑카',
+    NP:'네팔',
+    MM:'미얀마',
+    KH:'캄보디아',
+    LA:'라오스',
+    MN:'몽골',
+    KZ:'카자흐스탄',
+    UZ:'우즈베키스탄',
+    IR:'이란',
+    IL:'이스라엘',
+    LB:'레바논',
+    AE:'아랍에미리트',
+    QA:'카타르',
+    KW:'쿠웨이트',
+    BH:'바레인',
+    MV:'몰디브',
+    BN:'브루나이',
+    PG:'파푸아뉴기니',
+    WS:'사모아'
   };
   // 비슷하게 생긴 국기 묶음 (정답 5개는 한 묶음에서 뽑고, 표의 나머지도 비슷한 국기로 채움)
   const GROUPS = [
@@ -107,14 +187,23 @@
     ['DE','NL','AT','HU','RU','LU','EE'],
     ['EG','IQ','SY','YE','JO'],
     ['GH','ML','GN','CM'],
-    ['JP','BD','ID','PL','MC','CA']
+    ['JP','BD','ID','PL','MC','CA'],
+    ['IE','IT','CI','MX','FR','BE'],
+    ['SN','ML','GN','CM','GH','BF','TG','ET'],
+    ['RU','SK','SI','BG','LT','HU','AM','NL','LU','LV','EE','PL'],
+    ['AR','UY','HN','NI','GR','IL'],
+    ['CO','VE','RO','TD','MD'],
+    ['US','MY','LR','CU','CL','CZ','PA'],
+    ['PL','ID','MC','LV','AT','PE'],
+    ['SD','JO','KW','AE','LY','SY'],
+    ['PK','MR','DZ','TN','TR'],
+    ['AU','NZ','WS','PG','GB']
   ];
   const CODES = Object.keys(NAMES);
   const ROUNDS = 3;
-  const FLASH_COUNT = 10;          // 5개 x 2번
-  const FLASH_MS = 2000;
+  const FLASH_MS = 1000;           // 1초 간격으로 10개 (표에 들어가는 5개 + 표에 없는 5개)
   const ANSWER_SEC = 20;
-  const HOST_FLASH_WAIT = 22500;   // 국기 보여주기(20초) + 여유
+  const HOST_FLASH_WAIT = 12500;   // 국기 보여주기(10초) + 여유
   const HOST_ANSWER_WAIT = 23000;  // 답안 20초 + 여유
 
   // 현재 페이지 주소로 QR 코드를 즉석에서 만듦 (참가자 링크 = 진행자 표시 #host 를 뺀 주소)
@@ -127,28 +216,41 @@
   const joinUrl = () => location.origin + location.pathname;
   const qrPanel = () => { let svg = ''; try { svg = qrSvg(joinUrl()); } catch (e) {} return `<p class="msg">스마트폰 카메라로 QR 코드를 찍어 참가하세요</p><div class="qrbox">${svg}</div><p class="join-url">${esc(joinUrl())}</p>`; };
 
+  const decoyOf = rd => (rd.seq || rd.shown).filter(c => !rd.shown.includes(c));
   const RD = r => (S && S.rounds && S.rounds['r' + r]) || null;
-  const flagOf = c => `<img class="flag-img" src="flags/${c.toLowerCase()}.svg" alt="${NAMES[c]} 국기">`;
+  const flagOf = c => `<img class="flag-img" data-code="${c}" src="${FLAG_SVG[c]}" alt="${NAMES[c]} 국기">`;
   const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const shuffle = arr => { const a=[...arr]; for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const $ = id => document.getElementById(id);
   const app = $('app');
 
-  // 국기 이미지를 미리 불러둠 (2초 간격 표시가 끊기지 않도록)
-  CODES.forEach(c => { const im = new Image(); im.src = `flags/${c.toLowerCase()}.svg`; });
+  // 국기 이미지를 미리 불러둠 (1초 간격 표시가 끊기지 않도록)
+  CODES.forEach(c => { const im = new Image(); im.src = FLAG_SVG[c]; });
 
-  // 한 라운드 구성: 이전 라운드에서 보여준 국기는 정답에서 제외, 직전 표의 국기는 되도록 제외
-  function buildRound(usedShown, lastGrid) {
-    const used = new Set(usedShown), last = new Set(lastGrid || []);
-    let groups = shuffle(GROUPS).filter(g => g.filter(c => !used.has(c)).length >= 5);
-    if (!groups.length) groups = shuffle(GROUPS);
-    const g = groups[0];
-    const shown = shuffle(g.filter(c => !used.has(c))).slice(0, 5);
+  // 한 라운드 구성
+  //  - seq   : 참가자에게 1초 간격으로 보여주는 10개 (섞인 순서)
+  //  - shown : 그 중 5x5 표 안에 들어 있는 5개 = 정답
+  //  - 나머지 5개는 보여주기만 하고 표에는 넣지 않음 (함정)
+  //  - 이전 라운드에서 보여준 국기는 되도록 다시 쓰지 않음
+  function buildRound(usedSeq, lastGrid) {
+    const used = new Set(usedSeq), last = new Set(lastGrid || []);
+    const unusedOf = g => g.filter(c => !used.has(c));
+    const ok = shuffle(GROUPS).filter(g => unusedOf(g).length >= 5);
+    const g = ok.length ? ok[0] : [...GROUPS].sort((x, y) => unusedOf(y).length - unusedOf(x).length)[0];
+    let shown = shuffle(unusedOf(g)).slice(0, 5);
+    if (shown.length < 5) {   // 비슷한 묶음이 바닥나면 다른 안 쓴 국기로 채움
+      const extra = [...new Set(shuffle([...GROUPS.flat(), ...CODES].filter(c => !used.has(c) && !shown.includes(c))))];
+      shown = [...shown, ...extra.slice(0, 5 - shown.length)];
+    }
     const rest = g.filter(c => !shown.includes(c));
-    const sim = shuffle(GROUPS.flat().filter(c => !shown.includes(c) && !rest.includes(c) && !used.has(c)));
-    const oth = shuffle(CODES.filter(c => !shown.includes(c) && !used.has(c)));
-    const cand = [...new Set([...rest, ...sim.filter(c=>!last.has(c)), ...oth.filter(c=>!last.has(c)), ...sim, ...oth])];
-    return { shown, grid: shuffle([...shown, ...cand.slice(0, 20)]) };
+    const simAll = shuffle([...new Set(GROUPS.flat())].filter(c => !shown.includes(c) && !g.includes(c) && !used.has(c)));
+    const decoys = simAll.slice(0, 5);
+    const taken = new Set([...shown, ...decoys]);
+    const oth = shuffle(CODES.filter(c => !taken.has(c) && !used.has(c)));
+    const pool = [...new Set([...rest.filter(c => !used.has(c)), ...simAll.slice(5), ...oth, ...rest])].filter(c => !taken.has(c));
+    const fresh = pool.filter(c => !last.has(c)), again = pool.filter(c => last.has(c));
+    const filler = [...fresh, ...again].slice(0, 20);
+    return { seq: shuffle([...shown, ...decoys]), shown, grid: shuffle([...shown, ...filler]) };
   }
 
   // ---------- 공유 상태 ----------
@@ -266,7 +368,7 @@
       <p class="big">참가 대기 중 · <span id="cnt">0</span>명</p>
       <div class="chips" id="plist"></div>
       <button id="st">라운드 ${next} 시작</button>
-      <p class="rules-note">참가자들이 링크를 열어 이름을 입력하면 이 목록에 나타납니다. 라운드를 시작하면 참가자 화면에서 국기가 2초 간격으로 차례로 나옵니다. 진행 중에는 이 화면을 열어 둔 채로 두세요(자동으로 단계가 넘어갑니다).</p>
+      <p class="rules-note">참가자들이 링크를 열어 이름을 입력하면 이 목록에 나타납니다. 라운드를 시작하면 참가자 화면에서 국기 10개가 1초 간격으로 차례로 나옵니다. 그 중 5개만 5×5 표에 들어 있습니다. 진행 중에는 이 화면을 열어 둔 채로 두세요(자동으로 단계가 넘어갑니다).</p>
     </div>`;
     liveFn = () => {
       $('cnt').textContent = Object.keys(P).length;
@@ -280,7 +382,7 @@
     clearTimeout(hostTimer);
     const rounds = Object.assign({}, S.rounds || {});
     const usedShown = [];
-    for (let i = 1; i < r; i++) if (RD(i)) usedShown.push(...RD(i).shown);
+    for (let i = 1; i < r; i++) if (RD(i)) usedShown.push(...(RD(i).seq || RD(i).shown));
     const lastGrid = RD(r - 1) ? RD(r - 1).grid : [];
     rounds['r' + r] = buildRound(usedShown, lastGrid);
     try {
@@ -308,8 +410,10 @@
     app.innerHTML = `<h1>라운드 ${S.round} / ${ROUNDS} · 진행자</h1><div class="card">
       <p class="big">${isFlash ? '참가자 화면에 국기를 보여주는 중' : '참가자가 국기를 고르는 중'}</p>
       <p class="msg" id="hs"></p>
-      <p class="msg">이번 라운드 정답 국기</p>
+      <p class="msg">이번 라운드 정답 국기 (표 안에 있는 5개)</p>
       <div class="chips">${rd.shown.map(c => `<span class="chip">${flagOf(c)}${NAMES[c]}</span>`).join('')}</div>
+      <p class="msg">보여주기만 하고 표에는 없는 국기 5개</p>
+      <div class="chips">${decoyOf(rd).map(c => `<span class="chip">${flagOf(c)}${NAMES[c]}</span>`).join('')}</div>
       <button class="ghost" id="skip">${isFlash ? '국기 보여주기 건너뛰고 답안 단계로' : '지금 마감하고 결과 보기'}</button>
     </div>`;
     $('skip').onclick = () => (isFlash ? hostToAnswer() : hostToResult());
@@ -349,17 +453,17 @@
     liveFn = () => { $('cnt').textContent = Object.keys(P).length; $('plist').innerHTML = playerNames(); };
   }
 
-  // 5개 국기를 2초 간격으로 2번 보여줌
+  // 국기 10개를 1초 간격으로 한 번씩 보여줌
   function buildFlash() {
     const rd = RD(S.round);
     let i = 0;
     const tick = () => {
-      if (i >= FLASH_COUNT) {
+      if (i >= rd.seq.length) {
         app.innerHTML = `<h1>라운드 ${S.round}</h1><div class="card"><p class="big">곧 5×5 표가 나옵니다</p><p class="msg">준비하세요!</p></div>`;
         return;
       }
-      const c = rd.shown[i % 5];
-      app.innerHTML = `<p class="msg">라운드 ${S.round} · ${i + 1} / ${FLASH_COUNT} · 국기를 기억하세요</p><div class="flash">${flagOf(c)}</div>`;
+      const c = rd.seq[i];
+      app.innerHTML = `<p class="msg">라운드 ${S.round} · ${i + 1} / ${rd.seq.length} · 국기를 기억하세요</p><div class="flash">${flagOf(c)}</div>`;
       i++;
       tid = setTimeout(tick, FLASH_MS);
     };
@@ -384,7 +488,7 @@
     const cells = rd.grid.map(c => `<label class="cell"><input type="checkbox" data-code="${c}">${flagOf(c)}</label>`).join('');
     app.classList.add('wide');
     app.innerHTML = `<div class="card tight">
-      <p class="msg">${esc(P[uid])} 님 · 방금 본 국기 5개를 눌러서 선택하세요</p>
+      <p class="msg">${esc(P[uid])} 님 · 방금 본 10개 중 표 안에 있는 5개를 눌러 선택하세요</p>
       <div class="timer" id="tm">남은 시간 ${left}초</div>
       <div class="grid">${cells}</div>
       <p class="msg" id="cnt" style="margin-top:14px">선택 0 / 5</p>
@@ -431,7 +535,8 @@
     const me = rows.find(x => x.uid === uid);
     let h = '';
     if (!isHost && me) h += `<div class="score">${me.correct} / 5 개 맞음</div><p class="big">${me.rank}위 · +${me.pts}점 (누적 ${me.cum}점)</p>`;
-    h += `<p class="msg">보여졌던 국기</p><div class="chips">${rd.shown.map(c => `<span class="chip">${flagOf(c)}${NAMES[c]}</span>`).join('')}</div>`;
+    h += `<p class="msg">정답 국기 (표 안에 있던 5개)</p><div class="chips">${rd.shown.map(c => `<span class="chip">${flagOf(c)}${NAMES[c]}</span>`).join('')}</div>`;
+    h += `<p class="msg">보여주기만 했던 국기 (표에 없음)</p><div class="chips">${decoyOf(rd).map(c => `<span class="chip">${flagOf(c)}${NAMES[c]}</span>`).join('')}</div>`;
     h += `<table><tr><th>순위</th><th>이름</th><th>맞은 개수</th><th>이번 점수</th><th>누적 점수</th></tr>${
       rows.map(x => `<tr class="${x.uid === uid ? 'me' : ''}${x.rank === 1 ? ' first' : ''}"><td>${x.rank}위</td><td class="nm">${esc(x.name)}</td><td>${x.correct}</td><td>+${x.pts}</td><td>${x.cum}</td></tr>`).join('')
     }</table><p class="note">1위 5점 · 2위 4점 · 3위 3점 · 4위 2점 · 5위 1점 (동점은 같은 순위, 같은 점수)</p>`;
